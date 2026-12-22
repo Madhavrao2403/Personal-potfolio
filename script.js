@@ -86,10 +86,22 @@ document.addEventListener('DOMContentLoaded', function () {
     AOS.init({ duration: 800, once: true })
 })
 
+async function fetchProfile(url) {
+    const response = await fetch(
+        "https://proxy.cors.dev/" + url
+    );
+
+    if (!response.ok) {
+        throw new Error("API request failed");
+    }
+
+    return response.json();
+}
+
 let username = 'Madhav2403';
 let body = document.getElementById('leetcode-section');
 
-fetch(`https://leetcode-stats-api.herokuapp.com/${username}`).then((res) => res.json()).then((data) => {
+fetchProfile(`https://leetcode-stats.tashif.codes/${username}`).then((data) => {
     if (data.status !== "success") {
         body.innerHTML = '<p>Cannot retrieve the data</p>';
         return;
@@ -141,8 +153,7 @@ body2.innerHTML = `
  <p class="mt-2">Loading...</p>
  </div>
 `
-fetch(`https://codingprofileapi.onrender.com//hackerrank?username=${username1}`)
-    .then(res => res.json())
+fetchProfile(`https://codingprofileapi.onrender.com//hackerrank?username=${username1}`)
     .then(data => {
         function stars(count) {
             let startsHtml = ""
@@ -175,27 +186,26 @@ fetch(`https://codingprofileapi.onrender.com//hackerrank?username=${username1}`)
 
 let body3 = document.getElementById('gfg-section');
 
-let username3 = '23951az5gl';
+let username3 = 'krishna2005';
 Promise.all([
-    fetch(`https://gfg-stats.tashif.codes/${username3}/profile`).then(res => res.json()),
-    fetch(`https://gfg-stats.tashif.codes/${username3}`).then(res => res.json())
+    fetchProfile(`https://gfg-stats.tashif.codes/${username3}/profile`),
+    fetchProfile(`https://gfg-stats.tashif.codes/${username3}`),
+    fetchProfile(`https://gfg-stats.tashif.codes/${username3}/stats`)
 ])
-    .then(([data, problemData]) => {
-        console.log(data);
+    .then(([data, problemData, statsData, heatmapData]) => {
+        console.log(heatmapData);
         body3.innerHTML = `
      <div class="col-12 col-md-8">
      <h5 class="text-white mt-4 fw-bolder">UserName : ${username3}</h5>
-     <h5 class="text-white mt-4 fw-bolder">Institute : ${data.institute}</h5>
-     <h5 class="text-white mt-4 fw-bolder">InstituteRank : ${data.instituteRank}</h5>
-     <h5 class="text-white mt-4 fw-bolder">CurrentStreak : ${data.currentStreak} days</h5>
+     <h5 class="text-white mt-4 fw-bolder">Institute : ${data.data.institution}</h5>
      </div>
 
      <div class="col-12 col-md-4 border border-light p-3 rounded d-flex flex-column justify-content-center align-items-center gc">
-      <h5 class="mt-2 fw-bolder">Problems Solved: ${data.totalProblemsSolved}</h5>
-      <h5 class="mt-2 fw-bolder">Basic: ${problemData.Basic}</h5>
-      <h5 class="mt-2 fw-bolder">Easy: ${problemData.Easy}</h5>
-      <h5 class="mt-2 fw-bolder">Medium: ${problemData.Medium}</h5>
-      <h5 class="mt-2 fw-bolder">Hard: ${problemData.Hard}</h5>
+      <h5 class="mt-2 fw-bolder">Problems Solved: ${problemData.totalProblemsSolved}</h5>
+      <h5 class="mt-2 fw-bolder">Basic: ${statsData.data.byDifficulty.basic}</h5>
+      <h5 class="mt-2 fw-bolder">Easy: ${statsData.data.byDifficulty.easy}</h5>
+      <h5 class="mt-2 fw-bolder">Medium: ${statsData.data.byDifficulty.medium}</h5>
+      <h5 class="mt-2 fw-bolder">Hard: ${statsData.data.byDifficulty.hard}</h5>
     </div>
     `
 
